@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Logbook Kegiatan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#F7F3E9;
+    --paper-line:#DCD3BC;
+    --ink:#1F2A24;
+    --ink-soft:#5A6058;
+    --stamp:#8C2F2F;
+    --stamp-soft:#F1DEDE;
+    --brass:#7A6A3D;
+    --card:#FFFDF7;
+    --shadow: 0 1px 0 rgba(31,42,36,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(var(--paper-line) 0 1px, transparent 1px 34px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    padding:28px 16px 80px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  header.app-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:3px double var(--brass);
+    padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap;gap:12px;
+  }
+  header.app-head h1{
+    font-family:'Fraunces',serif;font-weight:700;font-size:30px;margin:0;
+    letter-spacing:.2px;
+  }
+  header.app-head .sub{font-family:'Space Mono',monospace;font-size:12px;color:var(--ink-soft);letter-spacing:1px;text-transform:uppercase;}
+
+  .toolbar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;
+    background:var(--card);border:1px solid var(--paper-line);
+    padding:14px;border-radius:4px;margin-bottom:22px;box-shadow:var(--shadow);
+  }
+  .toolbar .field{display:flex;flex-direction:column;gap:4px;}
+  .toolbar label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft);font-weight:600;}
+  .toolbar select, .toolbar input[type=date]{
+    font-family:'Space Mono',monospace;font-size:13px;padding:7px 8px;
+    border:1px solid var(--paper-line);border-radius:3px;background:#fff;color:var(--ink);
+  }
+  .spacer{flex:1;}
+
+  button{
+    cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;
+    border-radius:3px;border:1px solid transparent;padding:9px 14px;transition:.15s;
+  }
+  .btn-primary{background:var(--stamp);color:#fff;}
+  .btn-primary:hover{background:#742525;}
+  .btn-ghost{background:transparent;border:1px solid var(--brass);color:var(--brass);}
+  .btn-ghost:hover{background:var(--stamp-soft);}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+  .btn-text{background:none;border:none;color:var(--ink-soft);text-decoration:underline;padding:2px 4px;}
+  .btn-text:hover{color:var(--stamp);}
+
+  .group{margin-bottom:26px;}
+  .group-head{
+    display:flex;align-items:baseline;gap:10px;margin-bottom:10px;
+    border-bottom:1px solid var(--paper-line);padding-bottom:6px;
+  }
+  .group-head .no-stamp{
+    font-family:'Space Mono',monospace;font-weight:700;color:var(--stamp);
+    border:2px solid var(--stamp);border-radius:3px;padding:2px 8px;font-size:13px;
+    transform:rotate(-1.5deg);
+  }
+  .group-head .periode{font-family:'Fraunces',serif;font-size:16px;color:var(--ink);}
+
+  table.logtable{
+    width:100%;border-collapse:collapse;background:var(--card);
+    border:1px solid var(--paper-line);margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  table.logtable td{
+    border:1px solid var(--paper-line);padding:9px 12px;font-size:13.5px;vertical-align:top;
+  }
+  table.logtable td.label{
+    width:200px;font-weight:600;color:var(--ink-soft);background:#FBF8F0;
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.3px;
+  }
+  table.logtable td.subhead{
+    background:var(--stamp-soft);font-weight:700;color:var(--stamp);
+    font-family:'Space Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.5px;
+  }
+  .entry-actions{display:flex;gap:10px;margin:-8px 0 18px 2px;}
+
+  .empty{
+    text-align:center;padding:60px 20px;color:var(--ink-soft);
+    background:var(--card);border:1px dashed var(--paper-line);border-radius:4px;
+  }
+  .empty h3{font-family:'Fraunces',serif;color:var(--ink);margin-bottom:6px;}
+
+  /* Modal */
+  .overlay{
+    position:fixed;inset:0;background:rgba(31,42,36,.45);display:none;
+    align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto;z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--card);width:100%;max-width:640px;border-radius:6px;
+    border:1px solid var(--paper-line);padding:24px;box-shadow:0 12px 30px rgba(0,0,0,.2);
+  }
+  .modal h2{font-family:'Fraunces',serif;margin-top:0;font-size:22px;border-bottom:2px double var(--brass);padding-bottom:10px;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;}
+  .form-grid .full{grid-column:1/-1;}
+  .form-grid label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);font-weight:600;margin-bottom:4px;}
+  .form-grid input, .form-grid textarea{
+    width:100%;font-family:'Inter',sans-serif;font-size:13.5px;padding:8px 9px;
+    border:1px solid var(--paper-line);border-radius:3px;background:#fff;color:var(--ink);
+  }
+  .form-grid textarea{resize:vertical;min-height:44px;font-family:inherit;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+  footer.hint{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:30px;font-family:'Space Mono',monospace;}
+
+  @media(max-width:600px){
+    .form-grid{grid-template-columns:1fr;}
+    table.logtable td.label{width:130px;font-size:11px;}
+  }
+
+  @media print{
+    body{padding:0;background:#fff;}
+    .toolbar,.entry-actions,header .btn-primary,header .btn-ghost,footer.hint{display:none !important;}
+    .group{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app-head">
+    <div>
+      <h1>Logbook Kegiatan</h1>
+      <div class="sub">Catatan Aktivitas Harian</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="btnPdf">Unduh PDF</button>
+      <button class="btn-ghost" id="btnDoc">Unduh Word</button>
+      <button class="btn-primary" id="btnAdd">+ Tambah Entri</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="field">
+      <label>Filter Periode</label>
+      <select id="filterPeriode"><option value="">Semua Periode</option></select>
+    </div>
+    <div class="field">
+      <label>Dari Tanggal</label>
+      <input type="date" id="filterFrom">
+    </div>
+    <div class="field">
+      <label>Sampai Tanggal</label>
+      <input type="date" id="filterTo">
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-text" id="btnReset">Reset filter</button>
+  </div>
+
+  <div id="listArea"></div>
+  <footer class="hint">Data tersimpan otomatis di perangkat ini.</footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Tambah Entri Logbook</h2>
+    <form id="entryForm">
+      <input type="hidden" id="f_id">
+      <div class="form-grid">
+        <div><label>No (Minggu ke-)</label><input id="f_no" required></div>
+        <div><label>Sub No</label><input id="f_subNo" placeholder="mis. 1.1" required></div>
+        <div class="full"><label>Periode (Senin – Jumat)</label><input id="f_periode" placeholder="Senin, 29 Juni 2026 – Jumat, 3 Juli 2026" required></div>
+        <div><label>Tanggal</label><input type="date" id="f_tanggal" required></div>
+        <div><label>Waktu</label><input id="f_waktu" placeholder="17.00 – 17.40 atau -"></div>
+        <div class="full"><label>Nama Proyek</label><input id="f_namaProyek"></div>
+        <div><label>Project Manager</label><input id="f_pm"></div>
+        <div><label>Technical Leader</label><input id="f_tl"></div>
+        <div class="full"><label>Tugas</label><textarea id="f_tugas"></textarea></div>
+        <div class="full"><label>Kegiatan Harian</label><textarea id="f_kegiatan"></textarea></div>
+        <div class="full"><label>Tools yang Digunakan</label><input id="f_tools"></div>
+        <div class="full"><label>Hasil Kerja</label><textarea id="f_hasil"></textarea></div>
+        <div class="full"><label>Keterangan</label><textarea id="f_ket"></textarea></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="btnCancel">Batal</button>
+        <button type="submit" class="btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const STORAGE_KEY = 'logbook-entries';
+
+function fmtTanggal(iso){
+  if(!iso) return '';
+  const d = new Date(iso+'T00:00:00');
+  return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+let entries = [];
+
+async function loadEntries(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    entries = res ? JSON.parse(res.value) : null;
+  }catch(e){ entries = null; }
+  if(!entries){
+    entries = seedData();
+    await saveEntries();
+  }
+  render();
+}
+
+async function saveEntries(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(entries), false);
+  }catch(e){ console.error('Gagal menyimpan', e); }
+}
+
+function seedData(){
+  return [
+    {
+      id: crypto.randomUUID(), no:'1', subNo:'1.1',
+      periode:'Senin, 29 Juni 2026 – Jumat, 3 Juli 2026',
+      tanggal:'2026-07-02',
+      namaProyek:'', pm:'', tl:'',
+      tugas:'', waktu:'17.00 – 17.40',
+      kegiatan:'Latihan interview via google meet',
+      tools:'', hasil:'', ket:''
+    },
+    {
+      id: crypto.randomUUID(), no:'1', subNo:'1.2',
+      periode:'Senin, 29 Juni 2026 – Jumat, 3 Juli 2026',
+      tanggal:'2026-07-03',
+      namaProyek:'', pm:'', tl:'',
+      tugas:'Membuat presentasi mengenai konsep yang diberikan, yakni mengenai UI dan UX',
+      waktu:'-',
+      kegiatan:'Membuat presentasi mengenai konsep yang diberikan, yakni mengenai UI dan UX',
+      tools:'', hasil:'', ket:''
+    }
+  ];
+}
+
+function getFiltered(){
+  const periode = document.getElementById('filterPeriode').value;
+  const from = document.getElementById('filterFrom').value;
+  const to = document.getElementById('filterTo').value;
+  return entries.filter(e=>{
+    if(periode && e.periode !== periode) return false;
+    if(from && e.tanggal < from) return false;
+    if(to && e.tanggal > to) return false;
+    return true;
+  });
+}
+
+function populatePeriodeFilter(){
+  const sel = document.getElementById('filterPeriode');
+  const current = sel.value;
+  const unique = [...new Set(entries.map(e=>e.periode))];
+  sel.innerHTML = '<option value="">Semua Periode</option>' +
+    unique.map(p=>`<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
+  sel.value = unique.includes(current) ? current : '';
+}
+
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s){ return escapeHtml(s); }
+
+function render(){
+  populatePeriodeFilter();
+  const list = getFiltered().sort((a,b)=>{
+    if(a.no!==b.no) return a.no.localeCompare(b.no, undefined,{numeric:true});
+    return a.subNo.localeCompare(b.subNo, undefined,{numeric:true});
+  });
+
+  const area = document.getElementById('listArea');
+  if(list.length===0){
+    area.innerHTML = `<div class="empty"><h3>Belum ada entri</h3><p>Tambahkan entri logbook pertama Anda atau ubah filter di atas.</p></div>`;
+    return;
+  }
+
+  const groups = {};
+  list.forEach(e=>{
+    const key = e.no+'||'+e.periode;
+    (groups[key] = groups[key]||[]).push(e);
+  });
+
+  let html = '';
+  Object.keys(groups).forEach(key=>{
+    const [no, periode] = key.split('||');
+    html += `<div class="group">
+      <div class="group-head"><span class="no-stamp">No ${escapeHtml(no)}</span><span class="periode">Periode: ${escapeHtml(periode)}</span></div>`;
+    groups[key].forEach(e=>{
+      html += `
+      <table class="logtable">
+        <tr><td class="subhead" colspan="2">Sub No ${escapeHtml(e.subNo)} &nbsp;•&nbsp; Hari/Tanggal: ${escapeHtml(fmtTanggal(e.tanggal))}</td></tr>
+        <tr><td class="label">Proyek</td><td>
+          Nama Proyek: ${escapeHtml(e.namaProyek)||'-'}<br>
+          Project Manager: ${escapeHtml(e.pm)||'-'}<br>
+          Technical Leader: ${escapeHtml(e.tl)||'-'}
+        </td></tr>
+        <tr><td class="label">Tugas</td><td>${escapeHtml(e.tugas)||'-'}</td></tr>
+        <tr><td class="label">Waktu &amp; Kegiatan Harian</td><td>
+          Waktu: ${escapeHtml(e.waktu)||'-'}<br>
+          Kegiatan: ${escapeHtml(e.kegiatan)||'-'}
+        </td></tr>
+        <tr><td class="label">Tools yang Digunakan</td><td>${escapeHtml(e.tools)||'-'}</td></tr>
+        <tr><td class="label">Hasil Kerja</td><td>${escapeHtml(e.hasil)||'-'}</td></tr>
+        <tr><td class="label">Keterangan</td><td>${escapeHtml(e.ket)||'-'}</td></tr>
+      </table>
+      <div class="entry-actions">
+        <button class="btn-text" onclick="editEntry('${e.id}')">Edit</button>
+        <button class="btn-text" onclick="deleteEntry('${e.id}')">Hapus</button>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  area.innerHTML = html;
+}
+
+function openModal(entry){
+  document.getElementById('modalTitle').textContent = entry ? 'Edit Entri Logbook' : 'Tambah Entri Logbook';
+  document.getElementById('f_id').value = entry ? entry.id : '';
+  document.getElementById('f_no').value = entry ? entry.no : (entries.length ? entries[entries.length-1].no : '1');
+  document.getElementById('f_subNo').value = entry ? entry.subNo : '';
+  document.getElementById('f_periode').value = entry ? entry.periode : (entries.length ? entries[entries.length-1].periode : '');
+  document.getElementById('f_tanggal').value = entry ? entry.tanggal : '';
+  document.getElementById('f_waktu').value = entry ? entry.waktu : '';
+  document.getElementById('f_namaProyek').value = entry ? entry.namaProyek : '';
+  document.getElementById('f_pm').value = entry ? entry.pm : '';
+  document.getElementById('f_tl').value = entry ? entry.tl : '';
+  document.getElementById('f_tugas').value = entry ? entry.tugas : '';
+  document.getElementById('f_kegiatan').value = entry ? entry.kegiatan : '';
+  document.getElementById('f_tools').value = entry ? entry.tools : '';
+  document.getElementById('f_hasil').value = entry ? entry.hasil : '';
+  document.getElementById('f_ket').value = entry ? entry.ket : '';
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
+
+function editEntry(id){ openModal(entries.find(e=>e.id===id)); }
+async function deleteEntry(id){
+  if(!confirm('Hapus entri ini?')) return;
+  entries = entries.filter(e=>e.id!==id);
+  await saveEntries();
+  render();
+}
+
+document.getElementById('btnAdd').onclick = ()=>openModal(null);
+document.getElementById('btnCancel').onclick = closeModal;
+document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeModal(); });
+
+document.getElementById('entryForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id = document.getElementById('f_id').value;
+  const data = {
+    id: id || crypto.randomUUID(),
+    no: document.getElementById('f_no').value.trim(),
+    subNo: document.getElementById('f_subNo').value.trim(),
+    periode: document.getElementById('f_periode').value.trim(),
+    tanggal: document.getElementById('f_tanggal').value,
+    namaProyek: document.getElementById('f_namaProyek').value.trim(),
+    pm: document.getElementById('f_pm').value.trim(),
+    tl: document.getElementById('f_tl').value.trim(),
+    tugas: document.getElementById('f_tugas').value.trim(),
+    waktu: document.getElementById('f_waktu').value.trim(),
+    kegiatan: document.getElementById('f_kegiatan').value.trim(),
+    tools: document.getElementById('f_tools').value.trim(),
+    hasil: document.getElementById('f_hasil').value.trim(),
+    ket: document.getElementById('f_ket').value.trim(),
+  };
+  if(id){
+    entries = entries.map(en=>en.id===id ? data : en);
+  }else{
+    entries.push(data);
+  }
+  await saveEntries();
+  closeModal();
+  render();
+});
+
+document.getElementById('filterPeriode').onchange = render;
+document.getElementById('filterFrom').onchange = render;
+document.getElementById('filterTo').onchange = render;
+document.getElementById('btnReset').onclick = ()=>{
+  document.getElementById('filterPeriode').value='';
+  document.getElementById('filterFrom').value='';
+  document.getElementById('filterTo').value='';
+  render();
+};
+
+document.getElementById('btnPdf').onclick = ()=> window.print();
+
+document.getElementById('btnDoc').onclick = ()=>{
+  const list = getFiltered().sort((a,b)=>{
+    if(a.no!==b.no) return a.no.localeCompare(b.no, undefined,{numeric:true});
+    return a.subNo.localeCompare(b.subNo, undefined,{numeric:true});
+  });
+  let body = `<h1 style="font-family:Georgia,serif;">Logbook Kegiatan</h1>`;
+  list.forEach(e=>{
+    body += `
+    <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Calibri,Arial,sans-serif;font-size:13px;margin-bottom:18px;">
+      <tr><td style="width:15%;background:#F1DEDE;font-weight:bold;">No</td><td style="width:35%;">${escapeHtml(e.no)}</td>
+          <td style="width:15%;background:#F1DEDE;font-weight:bold;">Periode</td><td>${escapeHtml(e.periode)}</td></tr>
+      <tr><td style="background:#F1DEDE;font-weight:bold;">Sub No</td><td>${escapeHtml(e.subNo)}</td>
+          <td style="background:#F1DEDE;font-weight:bold;">Hari/Tanggal</td><td>${escapeHtml(fmtTanggal(e.tanggal))}</td></tr>
+      <tr><td style="background:#F1DEDE;font-weight:bold;">Proyek</td><td colspan="3">
+          Nama Proyek: ${escapeHtml(e.namaProyek)||'-'}<br>Project Manager: ${escapeHtml(e.pm)||'-'}<br>Technical Leader: ${escapeHtml(e.tl)||'-'}</td></tr>
+      <tr><td style="background:#F1DEDE;font-weight:bold;">Tugas</td><td colspan="3">${escapeHtml(e.tugas)||'-'}</td></tr>
+      <tr><td style="background:#F1DEDE;font-weight:bold;">Waktu &amp; Kegiatan</td><td colspan="3">Waktu: ${escapeHtml(e.waktu)||'-'}<br>Kegiatan: ${escapeHtml(e.kegiatan)||'-'}</td></tr>
+      <tr><td style="background:#F1DEDE;font-weight:bold;">Tools</td><td colspan="3">${escapeHtml(e.tools)||'-'}</td></tr>
+      <tr><td style="background:#F1DEDE;font-weight:bold;">Hasil Kerja</td><td colspan="3">${escapeHtml(e.hasil)||'-'}</td></tr>
+      <tr><td style="background:#F1DEDE;font-weight:bold;">Keterangan</td><td colspan="3">${escapeHtml(e.ket)||'-'}</td></tr>
+    </table>`;
+  });
+  const html = `<html><head><meta charset="utf-8"></head><body>${body}</body></html>`;
+  const blob = new Blob(['\ufeff', html], {type:'application/msword'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'logbook.doc';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+loadEntries();
+</script>
+</body>
+</html>
